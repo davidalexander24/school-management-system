@@ -16,12 +16,25 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
+# Serve from /public and honor Laravel's public/.htaccess (AllowOverride All).
+COPY docker/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
+
 COPY . /var/www/html
 
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
-    && sed -ri -e 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf \
-    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+RUN echo 'ServerName localhost' >> /etc/apache2/apache2.conf \
+    && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+    && mkdir -p \
+        storage/framework/views \
+        storage/framework/cache/data \
+        storage/framework/sessions \
+        storage/logs \
+        bootstrap/cache \
+    && cp docker/entrypoint.sh /usr/local/bin/entrypoint.sh \
+    && sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
+    && chmod +x /usr/local/bin/entrypoint.sh \
+    && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 80
 
-CMD ["apache2-foreground"]
+# Entrypoint generates APP_KEY, waits for MySQL, migrates + seeds, then starts Apache.
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
