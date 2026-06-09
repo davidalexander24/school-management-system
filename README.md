@@ -43,7 +43,8 @@ php artisan key:generate
 2. Prepare database (MySQL):
 
 - Create a database named `school_management`
-- Update `.env` DB values if needed
+- In `.env`, set `DB_HOST=127.0.0.1` and `DB_PORT=3306` (the default `DB_HOST=mysql`
+  is for Docker). Alternatively, set `DB_CONNECTION=sqlite` for a zero-config local run.
 
 3. Run migrations and seed:
 
@@ -61,24 +62,21 @@ App URL: `http://localhost:8000`
 
 ## Quick Start (Docker)
 
-1. Start containers:
+This is the recommended way to run the app. The app container automatically
+generates the application key, waits for MySQL, and runs migrations + seeders on
+startup, so a single command brings the whole stack up:
 
 ```bash
-docker compose up --build -d
+docker compose up --build
 ```
 
-2. Run setup inside app container:
-
-```bash
-docker compose exec app cp .env.example .env
-docker compose exec app php artisan key:generate
-docker compose exec app php artisan migrate --seed
-```
-
-3. Open app:
+Open the app and sign in with one of the seeded accounts listed below:
 
 - Web: `http://localhost:8000`
 - MySQL host from your machine: `127.0.0.1:3307`
+
+There is no front-end build step (the UI uses Bootstrap via CDN), so Node/npm is
+not required.
 
 ## Default Seeded Accounts
 
